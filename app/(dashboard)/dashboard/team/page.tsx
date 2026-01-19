@@ -1,3 +1,8 @@
+/*
+ * Custom Juma: Se comenta para unificarlo en General
+ * ===================================================
+ *
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -276,3 +281,5 @@ export default function TeamSettingsPage() {
     </section>
   );
 }
+
+*/

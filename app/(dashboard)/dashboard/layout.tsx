@@ -19,11 +19,11 @@ export default function DashboardLayout({
     { href: '/dashboard/my-funnels', icon: Layers, label: 'My Funnels' },
     /*{ href: '/dashboard/my-assets', icon: Package, label: 'My Assets' },
     { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
-    { href: '/dashboard/gallery', icon: Image, label: 'Gallery' },*/
-    { href: '/dashboard/general', icon: Settings, label: 'General' },
+    { href: '/dashboard/gallery', icon: Image, label: 'Gallery' },
     { href: '/dashboard/team', icon: Users, label: 'Team' },
-    { href: '/dashboard/activity', icon: Activity, label: 'Activity' },
-    { href: '/dashboard/security', icon: Shield, label: 'Security' }
+    { href: '/dashboard/security', icon: Shield, label: 'Security' },
+    { href: '/dashboard/activity', icon: Activity, label: 'Activity' },*/
+    { href: '/dashboard/general', icon: Settings, label: 'Settings' },
   ];
 
   return (
