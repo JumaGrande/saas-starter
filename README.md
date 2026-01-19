@@ -55,7 +55,7 @@ pnpm db:seed
 
 This will create the following user and team:
 
-- User: `test@test.com`
+- User: `admin123`
 - Password: `admin123`
 
 You can also create new users through the `/sign-up` route.

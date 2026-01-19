@@ -1,3 +1,13 @@
+import { redirect } from 'next/navigation';
+
+export default function DashboardPage() {
+  redirect('/dashboard/funnel-generator');
+}
+
+/*
+ * CÓDIGO ORIGINAL COMENTADO - Dashboard Settings Page
+ * ====================================================
+ *
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -128,15 +138,6 @@ function TeamMembers() {
             <li key={member.id} className="flex items-center justify-between">
               <div className="flex items-center space-x-4">
                 <Avatar>
-                  {/* 
-                    This app doesn't save profile images, but here
-                    is how you'd show them:
-
-                    <AvatarImage
-                      src={member.user.image || ''}
-                      alt={getUserDisplayName(member.user)}
-                    />
-                  */}
                   <AvatarFallback>
                     {getUserDisplayName(member.user)
                       .split(' ')
@@ -285,3 +286,4 @@ export default function SettingsPage() {
     </section>
   );
 }
+*/

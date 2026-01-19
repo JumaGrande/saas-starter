@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Users, Settings, Shield, Activity, Menu } from 'lucide-react';
+import { Users, Settings, Shield, Activity, Menu, BarChart3, Image, Package, Sparkles, Layers } from 'lucide-react';
 
 export default function DashboardLayout({
   children
@@ -15,8 +15,13 @@ export default function DashboardLayout({
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const navItems = [
-    { href: '/dashboard', icon: Users, label: 'Team' },
+    { href: '/dashboard/funnel-generator', icon: Sparkles, label: 'Funnel Generator' },
+    { href: '/dashboard/my-funnels', icon: Layers, label: 'My Funnels' },
+    /*{ href: '/dashboard/my-assets', icon: Package, label: 'My Assets' },
+    { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
+    { href: '/dashboard/gallery', icon: Image, label: 'Gallery' },*/
     { href: '/dashboard/general', icon: Settings, label: 'General' },
+    { href: '/dashboard/team', icon: Users, label: 'Team' },
     { href: '/dashboard/activity', icon: Activity, label: 'Activity' },
     { href: '/dashboard/security', icon: Shield, label: 'Security' }
   ];
