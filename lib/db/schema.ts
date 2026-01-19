@@ -27,11 +27,13 @@ export const feedbackStatusEnum = pgEnum('feedback_status', ['pending', 'reviewe
 // USERS (extendido con campos de w-core)
 // ============================================
 export const users = pgTable('users', {
-  id: serial('id').primaryKey(),
+  id: text('id').primaryKey(),
   name: varchar('name', { length: 100 }),
   email: varchar('email', { length: 255 }).notNull().unique(),
   passwordHash: text('password_hash'),
+  emailVerified: boolean('email_verified').default(false),
   emailVerifiedAt: timestamp('email_verified_at'),
+  image: text('image'),
   role: varchar('role', { length: 20 }).notNull().default('user'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
@@ -49,6 +51,58 @@ export const users = pgTable('users', {
   appStatus: varchar('app_status', { length: 255 }),
   engagementChannel: text('engagement_channel'),
 });
+
+// ============================================
+// SESSIONS - Better Auth sessions
+// ============================================
+export const sessions = pgTable('sessions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique(),
+  expiresAt: timestamp('expires_at').notNull(),
+  ipAddress: text('ip_address'),
+  userAgent: text('user_agent'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+// ============================================
+// ACCOUNTS - OAuth providers (Better Auth)
+// ============================================
+export const accounts = pgTable('accounts', {
+  id: text('id').primaryKey(),
+  userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  accountId: text('account_id').notNull(),
+  providerId: text('provider_id').notNull(),
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  accessTokenExpiresAt: timestamp('access_token_expires_at'),
+  refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
+  scope: text('scope'),
+  idToken: text('id_token'),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+// ============================================
+// VERIFICATIONS - Reset password & email verification (Better Auth)
+// ============================================
+export const verifications = pgTable('verifications', {
+  id: text('id').primaryKey(),
+  identifier: text('identifier').notNull(),
+  value: text('value').notNull(),
+  expiresAt: timestamp('expires_at').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+});
+
+// ============================================
+// ALIASES FOR BETTER AUTH (expects singular names)
+// ============================================
+export const user = users;
+export const session = sessions;
+export const account = accounts;
+export const verification = verifications;
 
 // ============================================
 // TEAMS (original del starter)
@@ -70,7 +124,7 @@ export const teams = pgTable('teams', {
 // ============================================
 export const teamMembers = pgTable('team_members', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id')
+  userId: text('user_id')
     .notNull()
     .references(() => users.id),
   teamId: integer('team_id')
@@ -88,7 +142,7 @@ export const activityLogs = pgTable('activity_logs', {
   teamId: integer('team_id')
     .notNull()
     .references(() => teams.id),
-  userId: integer('user_id').references(() => users.id),
+  userId: text('user_id').references(() => users.id),
   action: text('action').notNull(),
   timestamp: timestamp('timestamp').notNull().defaultNow(),
   ipAddress: varchar('ip_address', { length: 45 }),
@@ -104,7 +158,7 @@ export const invitations = pgTable('invitations', {
     .references(() => teams.id),
   email: varchar('email', { length: 255 }).notNull(),
   role: varchar('role', { length: 50 }).notNull(),
-  invitedBy: integer('invited_by')
+  invitedBy: text('invited_by')
     .notNull()
     .references(() => users.id),
   invitedAt: timestamp('invited_at').notNull().defaultNow(),
@@ -118,7 +172,7 @@ export const proyectos = pgTable('proyectos', {
   idProyecto: serial('id_proyecto').primaryKey(),
   nombre: varchar('nombre', { length: 255 }).notNull(),
   slug: varchar('slug', { length: 255 }).notNull().unique(),
-  idUsuarioProyecto: integer('id_usuario_proyecto').notNull(),
+  idUsuarioProyecto: text('id_usuario_proyecto').notNull(),
   descripcion: text('descripcion'),
   url: varchar('url', { length: 255 }),
   estadoProyecto: varchar('estado_proyecto', { length: 50 }).default('idea'),
@@ -136,9 +190,9 @@ export const proyectos = pgTable('proyectos', {
 // ============================================
 export const conversations = pgTable('conversations', {
   id: serial('id').primaryKey(),
-  userCreatorId: integer('user_creator_id').notNull(),
-  userOneId: integer('user_one_id').notNull(),
-  userTwoId: integer('user_two_id').notNull(),
+  userCreatorId: text('user_creator_id').notNull(),
+  userOneId: text('user_one_id').notNull(),
+  userTwoId: text('user_two_id').notNull(),
   lastMessage: text('last_message'),
   status: varchar('status', { length: 50 }).default('active'),
   externalId: varchar('external_id', { length: 255 }),
@@ -152,7 +206,7 @@ export const conversations = pgTable('conversations', {
 export const messages = pgTable('messages', {
   id: serial('id').primaryKey(),
   conversationId: integer('conversation_id').notNull(),
-  senderId: integer('sender_id').notNull(),
+  senderId: text('sender_id').notNull(),
   content: text('content').notNull(),
   readAt: timestamp('read_at'),
   externalId: varchar('external_id', { length: 255 }),
@@ -178,7 +232,7 @@ export const subscriptions = pgTable('subscriptions', {
 // ============================================
 export const feedbacks = pgTable('feedbacks', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id'),
+  userId: text('user_id'),
   email: varchar('email', { length: 255 }),
   message: text('message').notNull(),
   comments: text('comments'),
@@ -195,7 +249,7 @@ export const feedbacks = pgTable('feedbacks', {
 export const payments = pgTable('payments', {
   idPayment: serial('id_payment').primaryKey(),
   checkoutSessionId: varchar('checkout_session_id', { length: 255 }).notNull(),
-  userId: varchar('user_id', { length: 255 }).notNull(),
+  userId: text('user_id').notNull(),
   lastUsed: varchar('last_used', { length: 255 }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
@@ -208,7 +262,7 @@ export const assets = pgTable('assets', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
-  userId: integer('user_id').notNull(),
+  userId: text('user_id').notNull(),
   data: text('data'),
   status: varchar('status', { length: 50 }).default('active'),
   slug: varchar('slug', { length: 255 }).notNull().unique(),
@@ -221,7 +275,7 @@ export const assets = pgTable('assets', {
 // ============================================
 export const assetUsuarios = pgTable('asset_usuarios', {
   id: serial('id').primaryKey(),
-  userId: varchar('user_id', { length: 255 }).notNull(),
+  userId: text('user_id').notNull(),
   assetId: varchar('asset_id', { length: 255 }).notNull(),
   status: varchar('status', { length: 50 }).default('borrador'),
   fechaEnvio: timestamp('fecha_envio'),
@@ -235,7 +289,7 @@ export const assetUsuarios = pgTable('asset_usuarios', {
 // ============================================
 export const droawConnections = pgTable('droaw_connections', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull(),
+  userId: text('user_id').notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   platform: platformEnum('platform').notNull(),
   apiCredentials: json('api_credentials').notNull(),
@@ -251,7 +305,7 @@ export const droawConnections = pgTable('droaw_connections', {
 // ============================================
 export const droawWidgetConfigs = pgTable('droaw_widget_configs', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull(),
+  userId: text('user_id').notNull(),
   connectionId: integer('connection_id').notNull(),
   name: varchar('name', { length: 255 }).notNull(),
   resourceId: varchar('resource_id', { length: 255 }).notNull(),
@@ -271,7 +325,7 @@ export const droawWidgetConfigs = pgTable('droaw_widget_configs', {
 // ============================================
 export const droawEmbeddableScripts = pgTable('droaw_embeddable_scripts', {
   id: serial('id').primaryKey(),
-  userId: integer('user_id').notNull(),
+  userId: text('user_id').notNull(),
   widgetConfigId: integer('widget_config_id').notNull(),
   publicToken: varchar('public_token', { length: 32 }).notNull().unique(),
   secretHash: varchar('secret_hash', { length: 255 }).notNull(),
@@ -323,6 +377,22 @@ export const usersRelations = relations(users, ({ many }) => ({
   droawConnections: many(droawConnections),
   droawWidgetConfigs: many(droawWidgetConfigs),
   droawEmbeddableScripts: many(droawEmbeddableScripts),
+  sessions: many(sessions),
+  accounts: many(accounts),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const accountsRelations = relations(accounts, ({ one }) => ({
+  user: one(users, {
+    fields: [accounts.userId],
+    references: [users.id],
+  }),
 }));
 
 export const invitationsRelations = relations(invitations, ({ one }) => ({
@@ -490,6 +560,12 @@ export type Asset = typeof assets.$inferSelect;
 export type NewAsset = typeof assets.$inferInsert;
 export type AssetUsuario = typeof assetUsuarios.$inferSelect;
 export type NewAssetUsuario = typeof assetUsuarios.$inferInsert;
+export type Session = typeof sessions.$inferSelect;
+export type NewSession = typeof sessions.$inferInsert;
+export type Account = typeof accounts.$inferSelect;
+export type NewAccount = typeof accounts.$inferInsert;
+export type Verification = typeof verifications.$inferSelect;
+export type NewVerification = typeof verifications.$inferInsert;
 
 export type TeamDataWithMembers = Team & {
   teamMembers: (TeamMember & {
